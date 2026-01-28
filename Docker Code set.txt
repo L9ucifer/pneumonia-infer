@@ -1,0 +1,57 @@
+Run with Docker (portable way)
+1️⃣ From project root
+cd D:\pneumonia-infer
+
+2️⃣ Rebuild (only when code/requirements change)
+docker build -t pneumonia-infer:cpu .
+
+3️⃣ Run (foreground)
+docker run --rm --name pneu -p 8080:8080 pneumonia-infer:cpu
+
+
+
+Open: http://localhost:8080/docs
+
+
+Health check: http://localhost:8080/healthz
+
+
+Stop
+
+
+Same window → Ctrl + C
+
+
+Another window → docker stop pneu
+
+
+
+💾 Make and move portable image
+# On your main PC
+docker save -o pneumonia-infer.tar pneumonia-infer:cpu
+
+Copy pneumonia-infer.tar to your external drive.
+▶️ On a different PC (with Docker installed)
+# Load the image from your portable file
+docker load -i pneumonia-infer.tar
+
+# Verify it's there
+docker images
+
+# Then run it
+docker run --rm --name pneu -p 8080:8080 pneumonia-infer:cpu
+
+Open: http://localhost:8080/docs
+Stop: Ctrl + C or docker stop pneu
+
+⚙️ Run without Docker (venv fallback)
+cd D:\pneumonia-infer
+.\.venv\Scripts\Activate.ps1
+$env:MODEL_PATH="models\efficientnet_b0_best.pth"
+python -m uvicorn app.app:app --host 0.0.0.0 --port 8080 --reload
+
+Open: http://localhost:8080/docs
+Stop: Ctrl + C
+Exit venv: deactivate
+
+That one extra docker load -i pneumonia-infer.tar line is the only thing you need when running on another PC.
